@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AquaQuest – Groundwater Conservation Game</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== HEADER / NAVBAR ===== -->
+  <header>
+    <nav class="navbar navbar-expand-lg aqua-navbar">
+      <div class="container-fluid px-4">
+
+        <!-- Brand -->
+        <a class="navbar-brand aqua-brand" href="#" onclick="showTitle(); return false;">
+          <span class="brand-drop">💧</span> Aqua<span class="brand-accent">Quest</span>
+        </a>
+
+        <!-- Mobile toggler -->
+        <button class="navbar-toggler border-0" type="button"
+          data-bs-toggle="collapse" data-bs-target="#navbarMain"
+          aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Nav links -->
+        <div class="collapse navbar-collapse" id="navbarMain">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-3 gap-lg-1">
+            <li class="nav-item">
+              <a class="nav-link nav-pill active" href="#" onclick="showTitle(); return false;">🏠 Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link nav-pill" href="#" onclick="showLearn(); return false;">📚 Learn</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link nav-pill" href="#" onclick="showScoreboard(); return false;">🏆 Leaderboard</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link nav-pill" href="#" onclick="showAbout(); return false;">🌍 About</a>
+            </li>
+          </ul>
+
+          <!-- Right side CTA -->
+          <div class="d-flex align-items-center gap-2">
+            <span class="navbar-tagline d-none d-lg-inline">Save Water · Save Life</span>
+            <button class="btn btn-play-nav" onclick="startGame()">🎮 Play Now</button>
+          </div>
+        </div>
+
+      </div>
+    </nav>
+  </header>
+  <!-- ===== END HEADER ===== -->
+
+  <div id="game-root">
+
+    <!-- TITLE SCREEN -->
+    <div id="screen-title" class="screen active">
+      <div class="title-hero">
+        <div class="water-anim">💧</div>
+        <div class="title-logo">Aqua<span>Quest</span></div>
+        <p class="tagline">The Groundwater Conservation Game</p>
+      </div>
+      <div class="menu-cards">
+        <div class="menu-card" onclick="startGame()">
+          <div class="icon">🎮</div>
+          <h3>Play Game</h3>
+          <p>Make smart water choices &amp; earn points</p>
+        </div>
+        <div class="menu-card" onclick="showLearn()">
+          <div class="icon">📚</div>
+          <h3>Learn</h3>
+          <p>Explore groundwater conservation concepts</p>
+        </div>
+        <div class="menu-card" onclick="showScoreboard()">
+          <div class="icon">🏆</div>
+          <h3>Leaderboard</h3>
+          <p>Water-smart youth rankings</p>
+        </div>
+        <div class="menu-card" onclick="showAbout()">
+          <div class="icon">🌍</div>
+          <h3>About</h3>
+          <p>Why groundwater matters</p>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top:12px;">
+        <span class="badge badge-teal">🌱 Education · Conservation · Fun</span>
+      </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="screen-game" class="screen">
+      <div class="hud">
+        <div class="hud-title">💧 AquaQuest</div>
+        <div class="badge badge-blue" id="hud-score">⭐ 0 pts</div>
+        <div class="badge badge-green" id="hud-level">Round 1/8</div>
+        <div class="badge badge-amber" id="hud-streak">🔥 Streak: 0</div>
+        <button class="btn-secondary" onclick="showTitle()" style="padding:5px 14px; font-size:12px;">✕ Quit</button>
+      </div>
+
+      <div class="progress-row">
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width:12%"></div>
+        </div>
+        <div class="progress-label" id="progress-label">1 of 8</div>
+      </div>
+
+      <div class="streak-row" id="streak-row"></div>
+
+      <div class="gauges">
+        <div class="gauge-card">
+          <div class="gauge-label">💧 Water Level</div>
+          <div class="gauge-val" id="g-water" style="color:var(--blue)">100%</div>
+          <div class="gauge-bar-bg"><div class="gauge-bar gauge-water" id="gb-water" style="width:100%"></div></div>
+        </div>
+        <div class="gauge-card">
+          <div class="gauge-label">❤️ Village Health</div>
+          <div class="gauge-val" id="g-health" style="color:var(--green)">100%</div>
+          <div class="gauge-bar-bg"><div class="gauge-bar gauge-health" id="gb-health" style="width:100%"></div></div>
+        </div>
+        <div class="gauge-card">
+          <div class="gauge-label">🌿 Ecosystem</div>
+          <div class="gauge-val" id="g-eco" style="color:var(--teal)">100%</div>
+          <div class="gauge-bar-bg"><div class="gauge-bar gauge-eco" id="gb-eco" style="width:100%"></div></div>
+        </div>
+      </div>
+
+      <div class="scenario-turn-badge" id="turn-label">Scenario 1 of 8</div>
+
+      <div class="scenario-card" id="scenario-card">
+        <div class="scenario-icon" id="sc-icon">☀️</div>
+        <div class="scenario-type" id="sc-type">Scenario</div>
+        <div class="scenario-title" id="sc-title">Loading...</div>
+        <div class="scenario-desc" id="sc-desc">Loading scenario...</div>
+      </div>
+
+      <div class="choices-title">What will you do?</div>
+      <div class="choices" id="choices-container"></div>
+    </div>
+
+    <!-- FEEDBACK OVERLAY -->
+    <div class="feedback-overlay" id="feedback-overlay">
+      <div class="feedback-box">
+        <div class="feedback-icon" id="fb-icon">✅</div>
+        <div class="feedback-title" id="fb-title">Great Choice!</div>
+        <div class="feedback-desc" id="fb-desc">...</div>
+        <div class="impact-grid" id="fb-impacts"></div>
+        <div class="fun-fact" id="fb-fact"></div>
+        <button class="btn-primary" id="fb-btn" onclick="nextRound()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div id="screen-results" class="screen">
+      <div class="result-hero">
+        <div class="result-score-ring">
+          <div class="result-score-inner">
+            <div class="num" id="res-score">0</div>
+            <div class="pts-lbl">POINTS</div>
+          </div>
+        </div>
+        <div class="result-grade" id="res-grade">Water Warrior</div>
+        <div class="result-grade-desc" id="res-desc">You made smart groundwater choices!</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="icon">💧</div><div class="val" id="res-water">--</div><div class="lbl">Water Level</div></div>
+        <div class="stat-box"><div class="icon">❤️</div><div class="val" id="res-health">--</div><div class="lbl">Village Health</div></div>
+        <div class="stat-box"><div class="icon">🔥</div><div class="val" id="res-streak">--</div><div class="lbl">Best Streak</div></div>
+        <div class="stat-box"><div class="icon">🌿</div><div class="val" id="res-eco">--</div><div class="lbl">Ecosystem Score</div></div>
+      </div>
+      <div class="cert-banner" id="cert-banner">
+        <h3>🏅 Water-Smart Youth Certificate</h3>
+        <p>Awarded to players with 600+ points. Share your achievement!</p>
+      </div>
+      <div class="leaderboard">
+        <div class="lb-header">🏆 Today's Top Water Champions</div>
+        <div id="lb-rows"></div>
+      </div>
+      <div class="flex-center mt16">
+        <button class="btn-primary" onclick="startGame()" style="max-width:200px">🔄 Play Again</button>
+        <button class="btn-secondary" onclick="showTitle()">🏠 Home</button>
+      </div>
+    </div>
+
+    <!-- LEARN SCREEN -->
+    <div id="screen-learn" class="screen">
+      <div class="hud">
+        <div class="hud-title">📚 Learn: Groundwater</div>
+        <button class="btn-secondary" onclick="showTitle()" style="padding:5px 14px; font-size:12px;">← Back</button>
+      </div>
+      <div class="learn-card">
+        <h3>💧 What is Groundwater?</h3>
+        <p>Groundwater is water stored underground in rock layers called <strong>aquifers</strong>. It supplies drinking water to over 2 billion people worldwide and is critical for agriculture in dry regions like the Deccan Plateau.</p>
+      </div>
+      <div class="learn-card">
+        <h3>🌧️ Artificial Recharge</h3>
+        <p>When rainwater doesn't naturally seep into the ground fast enough, we can help by:</p>
+        <ul>
+          <li>Building check dams and percolation tanks</li>
+          <li>Creating recharge shafts and borewells</li>
+          <li>Maintaining spreading grounds in riverbeds</li>
+          <li>Rooftop rainwater harvesting connected to the soil</li>
+        </ul>
+      </div>
+      <div class="learn-card">
+        <h3>🌱 Micro-Irrigation</h3>
+        <p>Drip irrigation and sprinklers deliver water directly to roots, reducing water use by <strong>40–70%</strong> compared to flood irrigation. This conserves groundwater and improves crop yields.</p>
+      </div>
+      <div class="learn-card">
+        <h3>🌾 Crop Diversification</h3>
+        <p>Growing water-intensive crops like sugarcane in dry areas depletes groundwater fast. Shifting to millets, pulses, and vegetables that need less water helps recharge aquifers and improves farmer income.</p>
+      </div>
+      <div class="learn-card">
+        <h3>⚠️ Threats to Groundwater</h3>
+        <ul>
+          <li><strong>Over-extraction</strong> — pumping more than recharge rate</li>
+          <li><strong>Contamination</strong> — from fertilizers, industrial waste, open defecation</li>
+          <li><strong>Drought</strong> — less rain means less recharge</li>
+          <li><strong>Urbanisation</strong> — concrete blocks natural seepage</li>
+        </ul>
+      </div>
+      <div class="flex-center mt16">
+        <button class="btn-primary" onclick="startGame()">🎮 Play to Test Your Knowledge</button>
+      </div>
+    </div>
+
+    <!-- SCOREBOARD SCREEN -->
+    <div id="screen-score" class="screen">
+      <div class="hud">
+        <div class="hud-title">🏆 Leaderboard</div>
+        <button class="btn-secondary" onclick="showTitle()" style="padding:5px 14px; font-size:12px;">← Back</button>
+      </div>
+      <div class="cert-banner">
+        <h3>🌍 Water-Smart Youth Programme</h3>
+        <p>Score 600+ points to earn your Water Guardian certificate. Top players are recognised as Water Champions!</p>
+      </div>
+      <div class="leaderboard">
+        <div class="lb-header">🏆 All-Time Top Players</div>
+        <div id="lb-full-rows"></div>
+      </div>
+    </div>
+
+    <!-- ABOUT SCREEN -->
+    <div id="screen-about" class="screen">
+      <div class="hud">
+        <div class="hud-title">🌍 About AquaQuest</div>
+        <button class="btn-secondary" onclick="showTitle()" style="padding:5px 14px; font-size:12px;">← Back</button>
+      </div>
+      <div class="learn-card" style="border-left:4px solid var(--blue);">
+        <h3>🎯 Purpose</h3>
+        <p>AquaQuest is an educational game designed to teach school children, youth, and water enthusiasts about groundwater conservation through interactive, scenario-based learning. Every decision you make has real-world consequences modeled on actual hydrogeology.</p>
+      </div>
+      <div class="learn-card" style="border-left:4px solid var(--green);">
+        <h3>🧑‍🏫 For Teachers &amp; Trainers</h3>
+        <p>Use AquaQuest in classrooms and training sessions. The game covers all major interventions (artificial recharge, micro-irrigation, crop diversification) and scenarios (drought, contamination, surplus rain) outlined in national groundwater management guidelines.</p>
+      </div>
+      <div class="learn-card" style="border-left:4px solid var(--teal);">
+        <h3>🏅 Certification</h3>
+        <p>Students scoring 600+ points earn a Water-Smart Youth certificate. Top scorers are entered into the Water Champions leaderboard and can be recognised by Jal Shakti departments and NGOs.</p>
+      </div>
+      <div class="flex-center mt16">
+        <button class="btn-primary" onclick="startGame()">🎮 Start Playing</button>
+      </div>
+    </div>
+
+  </div><!-- #game-root -->
+<!-- footer start -->
+   <div class="footer-wave">
+    <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#0d4a7a"/>
+    </svg>
+  </div>
+
+  <div class="footer-body">
+    <div class="container-fluid px-4" style="max-width:1100px; margin:0 auto;">
+
+      <!-- Top row: Brand + Nav columns -->
+      <div class="footer-top">
+
+        <!-- Brand block -->
+        <div class="footer-brand-block">
+          <div class="footer-logo">💧 Aqua<span>Quest</span></div>
+          <p class="footer-tagline">
+            An educational game teaching groundwater conservation through interactive, scenario-based play.
+          </p>
+          <div class="footer-badges">
+            <span class="f-badge">🌱 Education</span>
+            <span class="f-badge">💧 Conservation</span>
+            <span class="f-badge">🎮 Gamified</span>
+          </div>
+        </div>
+
+        <!-- Quick links -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="#" onclick="showTitle(); return false;">🏠 Home</a></li>
+            <li><a href="#" onclick="startGame(); return false;">🎮 Play Game</a></li>
+            <li><a href="#" onclick="showLearn(); return false;">📚 Learn</a></li>
+            <li><a href="#" onclick="showScoreboard(); return false;">🏆 Leaderboard</a></li>
+            <li><a href="#" onclick="showAbout(); return false;">🌍 About</a></li>
+          </ul>
+        </div>
+
+        <!-- Topics covered -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">Topics Covered</h4>
+          <ul class="footer-links">
+            <li><a href="#">🪣 Artificial Recharge</a></li>
+            <li><a href="#">💧 Micro-Irrigation</a></li>
+            <li><a href="#">🌾 Crop Diversification</a></li>
+            <li><a href="#">⚗️ Contamination</a></li>
+            <li><a href="#">☀️ Drought Management</a></li>
+            <li><a href="#">🏗️ Urban Water Planning</a></li>
+          </ul>
+        </div>
+
+        <!-- Certification -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">Certification</h4>
+          <div class="footer-cert-box">
+            <div class="cert-icon">🏅</div>
+            <p>Score <strong>600+ points</strong> to earn your<br><strong>Water-Smart Youth Certificate</strong></p>
+            <button class="footer-cta-btn" onclick="startGame()">Play &amp; Get Certified</button>
+          </div>
+        </div>
+
+      </div><!-- /footer-top -->
+
+      <!-- Divider -->
+      <div class="footer-divider"></div>
+
+      <!-- Stats row -->
+      <div class="footer-stats">
+        <div class="f-stat"><span class="f-stat-num">8</span><span class="f-stat-lbl">Game Scenarios</span></div>
+        <div class="f-stat"><span class="f-stat-num">600+</span><span class="f-stat-lbl">Certified Players</span></div>
+        <div class="f-stat"><span class="f-stat-num">3</span><span class="f-stat-lbl">Key Interventions</span></div>
+        <div class="f-stat"><span class="f-stat-num">∞</span><span class="f-stat-lbl">Litres to Save</span></div>
+      </div>
+
+      <!-- Divider -->
+      <div class="footer-divider"></div>
+
+      <!-- Bottom bar -->
+      <div class="footer-bottom">
+        <p class="footer-copy">
+          © 2025 AquaQuest · Developed for groundwater education &amp; awareness ·
+          <a href="#">Privacy Policy</a> ·
+          <a href="#">Contact</a>
+        </p>
+        <p class="footer-credit">
+          🌍 In support of <strong>Jal Shakti Abhiyan</strong> &amp; national groundwater conservation goals
+        </p>
+      </div>
+
+    </div>
+  </div>
+</footer>
+<!-- ===== END FOOTER ===== -->
+
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-YUe2LzesAfftltw+PEaao2tjU/QATaW/rOitAq67e0CT0Zi2VVRL0oC4+gAaeBKu" crossorigin="anonymous"></script>
+  <!-- Game data -->
+  <script src="data.js"></script>
+  <!-- Game logic -->
+  <script src="data.js"></script>
+  <script src="learn.js"></script>
+</body>
+</html>
